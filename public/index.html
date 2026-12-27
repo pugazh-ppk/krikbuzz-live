@@ -1,0 +1,122 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Krikbuzz Live</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Unbounded:wght@600;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#08070d;--card:#ffffff0d;--line:#ffffff1f;--text:#f7f5ff;--dim:#a49fbc;--lime:#d4ff3f;--vio:#8b5cff;--pink:#ff4fa3}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font:16px/1.5 'Space Grotesk',system-ui,sans-serif}
+body::before{content:"";position:fixed;inset:-20%;z-index:-1;background:radial-gradient(circle at 20% 25%,#8b5cff55,transparent 35%),radial-gradient(circle at 80% 20%,#ff4fa344,transparent 30%),radial-gradient(circle at 60% 90%,#d4ff3f22,transparent 35%);animation:drift 14s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(6%,-5%) rotate(10deg)}}
+h1,h2,.big{font-family:Unbounded,sans-serif;margin:0;line-height:1.05}h2{font-size:1rem;margin-bottom:.9rem}
+input,button{font:inherit;border-radius:14px;border:1px solid var(--line);padding:.8rem 1rem}
+input{width:100%;background:#0006;color:var(--text)}
+button{cursor:pointer;background:var(--lime);color:#111;border:0;font-weight:700}
+button.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:1.3rem;backdrop-filter:blur(18px)}
+#auth{min-height:100vh;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(21rem,100%),1fr));gap:2rem;align-items:center;max-width:64rem;margin:auto;padding:1.5rem}
+#auth .big{font-size:clamp(2.8rem,9vw,5.5rem);font-weight:900}
+.grad{background:linear-gradient(90deg,var(--lime),var(--pink),var(--vio),var(--lime)) 0/300%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:flow 6s linear infinite}
+@keyframes flow{to{background-position:300%}}
+.tag{display:inline-block;border:1px solid var(--line);border-radius:2rem;padding:.3rem .8rem;margin:.3rem .2rem 0 0;transform:rotate(-3deg)}
+form{display:grid;gap:.7rem}.tabs{display:flex;gap:.5rem;margin-bottom:1rem}.tabs button{flex:1}
+#err{color:var(--pink);margin:0;min-height:1.5rem}
+#app{max-width:62rem;margin:auto;padding:1rem}
+nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem}nav button{padding:.4rem .9rem}
+#score{background:linear-gradient(130deg,#2a1673,#130b30 55%,#3a0d2c);text-align:center;padding:2rem 1rem}
+#runs{font-size:clamp(4rem,18vw,8rem);font-weight:900}#meta{color:var(--dim)}
+.live{color:var(--lime);font-weight:700}
+#over{display:flex;justify-content:center;gap:.5rem;flex-wrap:wrap;margin-top:1rem;min-height:2.4rem}
+.chip{display:inline-grid;place-items:center;width:2.3rem;height:2.3rem;border-radius:50%;background:#ffffff1a;font-weight:700;flex:none;animation:pop .4s}
+.r4{background:var(--vio)}.r6{background:var(--lime);color:#111}.W{background:var(--pink);color:#111}
+@keyframes pop{from{transform:scale(0)}}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(20rem,100%),1fr));gap:1rem;margin-top:1rem}
+.picks{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem}.picks button{background:#ffffff12;color:var(--text);font:900 1.2rem Unbounded,sans-serif;padding:1.4rem 0}
+.picks button.on{background:var(--lime);color:#111}
+ul{list-style:none;margin:0;padding:0;max-height:19rem;overflow:auto}
+li{display:flex;gap:.7rem;align-items:center;padding:.55rem 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+li small{color:var(--dim);min-width:2.2rem}.empty{color:var(--dim)}
+.send{display:flex;gap:.5rem;margin-top:.8rem}
+#toast{position:fixed;bottom:1rem;left:50%;transform:translateX(-50%);background:var(--text);color:#111;padding:.6rem 1rem;border-radius:14px;width:max-content;max-width:92%}#toast:empty{display:none}
+@media (prefers-reduced-motion:reduce){*,*::before{animation:none!important}}
+body::before{display:none}#bg,#vid{position:fixed;inset:0;width:100%;height:100%;z-index:-1;object-fit:cover}.card{background:#040a1ebd}
+#score{background:linear-gradient(140deg,#0b2466cc,#030a1fcc)}
+</style></head><body><canvas id="bg" aria-hidden="true"></canvas><video id="vid" src="stadium.mp4" autoplay muted loop playsinline aria-hidden="true" hidden></video>
+
+<main id="auth">
+<div><div class="big">Every ball.<br><span class="grad">No cap.</span></div><p>Live score, predictions and fan chat in one place.</p><span class="tag">⚡ live</span><span class="tag">🎯 predict</span><span class="tag">💬 chat</span></div>
+<div class="card">
+<div class="tabs"><button id="tLogin" type="button" onclick="mode('login')">Log in</button><button id="tSign" type="button" class="ghost" onclick="mode('signup')">Sign up</button></div>
+<form id="authForm"><input id="name" placeholder="Your name" aria-label="Name" autocomplete="name" hidden><input id="email" type="email" placeholder="Email" aria-label="Email" autocomplete="email" required><input id="password" type="password" placeholder="Password (6+ characters)" aria-label="Password" minlength="6" required><p id="err" role="alert"></p><button id="go">Enter the match</button></form>
+</div></main>
+
+<main id="app" hidden>
+<nav><h1 style="font-size:1.1rem">krik<span class="grad">buzz</span></h1><div><span id="who"></span> <button class="ghost" onclick="logout()">Log out</button></div></nav>
+<div class="card" id="score"><div class="live">● LIVE</div><h2 id="team">Loading match…</h2><div class="big" id="runs">–</div><div id="meta"></div><div id="over" aria-label="This over"></div></div>
+<div class="grid">
+<section class="card"><h2 id="pt">Predict the next over</h2><div class="picks"><button data-b="0-5">0-5</button><button data-b="6-10">6-10</button><button data-b="11+">11+</button></div><p class="empty">10 points if right, 3 if you are one bucket off.</p></section>
+<section class="card"><h2>Ball by ball</h2><ul id="feed"><li class="empty">Waiting for the next ball…</li></ul></section>
+<section class="card"><h2>Fan chat</h2><ul id="chat" aria-live="polite"><li class="empty">No messages yet. Start the hype.</li></ul><form class="send" id="chatForm"><input id="text" aria-label="Chat message" placeholder="Say something" maxlength="300" required><button>Send</button></form></section>
+<section class="card"><h2>Leaderboard</h2><ul id="board"></ul></section>
+<section class="card"><h2>Ask the match</h2><form class="send" id="askForm"><input id="q" aria-label="Question" placeholder="Who is the top scorer?" required><button>Ask</button></form><p id="answer" aria-live="polite"></p></section>
+</div></main>
+<div id="toast" role="status"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+let token='',user,kind='login',last=null,open,openKey,overKey,ws,poll,timer;
+function note(t){$('toast').textContent=t;clearTimeout(timer);timer=setTimeout(()=>$('toast').textContent='',3000)}
+async function api(path,body){
+let r,d;try{r=await fetch('/api/'+path,body&&{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify(body)});d=await r.json()}catch{throw{error:'Cannot reach the server. Is it running?'}}
+if(!r.ok){if(r.status===401&&user)logout();throw d}return d}
+const fail=e=>note(e.error||'Something went wrong');
+function el(tag,text,cls){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e}
+function add(list,...parts){const u=$(list),li=el('li','');u.querySelector('.empty')?.remove();li.append(...parts);u.prepend(li);while(u.children.length>50)u.lastChild.remove()}
+function mode(k){kind=k;$('name').hidden=k==='login';$('name').required=k==='signup';$('tLogin').className=k==='login'?'':'ghost';$('tSign').className=k==='signup'?'':'ghost';$('err').textContent=''}
+function enter(d){token=d.token;user=d.user;try{sessionStorage.setItem('kb',JSON.stringify(d))}catch{}
+$('auth').hidden=true;$('app').hidden=false;$('vid').pause();$('vid').hidden=true;$('bg').hidden=false;$('who').textContent='Hey, '+user.name;refresh();poll=setInterval(refresh,3000)}
+function logout(){try{sessionStorage.removeItem('kb')}catch{}user=null;location.reload()}
+function show(s){$('team').textContent=s.team;$('runs').textContent=s.runs+'/'+s.wickets;$('meta').textContent=`${s.overs} overs · run rate ${s.runRate}`}
+const chip=m=>el('span',m.wicket?'W':m.extra?'Wd':m.runs,'chip '+(m.wicket?'W':!m.extra&&(m.runs===4||m.runs===6)?'r'+m.runs:''));
+function ball(m){last=m.seq;show(m.score);
+const k=[m.cycle,m.innings,m.over].join('-');if(k!==overKey){overKey=k;$('over').replaceChildren()}$('over').append(chip(m));
+const t=el('span',m.commentary.replaceAll('*',''));t.id='b'+m.seq;add('feed',el('small',(m.over-1)+'.'+m.ball),chip(m),t)}
+function connect(){ws=new WebSocket(`${location.protocol==='https:'?'wss':'ws'}://${location.host}/ws?matchId=demo&since=${last}`);
+ws.onmessage=e=>{const m=JSON.parse(e.data);
+if(m.type==='ball'&&m.seq>last)ball(m);
+if(m.type==='commentary'&&$('b'+m.seq))$('b'+m.seq).textContent=m.text.replaceAll('*','');
+if(m.type==='chat')add('chat',el('small',m.name),el('span',m.text))};
+ws.onclose=()=>{note('Reconnecting…');setTimeout(connect,1000)}}
+async function refresh(){try{
+const m=(await api('matches')).matches[0];open=m.openOver;show(m.score);
+const k=open.innings+'-'+open.over;if(k!==openKey){openKey=k;document.querySelectorAll('.picks button').forEach(b=>b.classList.remove('on'))}
+$('pt').textContent=`Predict over ${open.over}, innings ${open.innings}`;
+if(last===null){last=Math.max(0,m.lastSeq-20);connect()}
+const list=(await api('matches/demo/leaderboard')).leaderboard;
+$('board').replaceChildren(...list.map((x,i)=>{const li=el('li','');li.append(el('small',['🥇','🥈','🥉'][i]||i+1),el('span',x.name),el('b',x.points+' pts'));return li}));
+if(!list.length)$('board').append(el('li','No predictions yet. Be the first.','empty'))}catch(e){fail(e)}}
+$('authForm').onsubmit=async e=>{e.preventDefault();$('go').disabled=true;try{enter(await api('auth/'+kind,{name:$('name').value,email:$('email').value,password:$('password').value}))}catch(x){$('err').textContent=x.error}$('go').disabled=false};
+document.querySelectorAll('.picks button').forEach(b=>b.onclick=async()=>{try{await api('matches/demo/predictions',{innings:open.innings,over:open.over,bucket:b.dataset.b});b.classList.add('on');note('Prediction locked in')}catch(e){fail(e)}});
+$('chatForm').onsubmit=async e=>{e.preventDefault();try{await api('matches/demo/chat',{text:$('text').value});$('text').value=''}catch(x){fail(x)}};
+$('askForm').onsubmit=async e=>{e.preventDefault();$('answer').textContent='Checking…';try{$('answer').textContent=(await api('matches/demo/ask',{question:$('q').value})).answer}catch(x){$('answer').textContent=x.error}};
+$('vid').onloadeddata=()=>{const login=!$('auth').hidden;$('vid').hidden=!login;$('bg').hidden=login};
+(()=>{const c=$('bg'),g=c.getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const rnd=n=>Array.from({length:n},()=>[Math.random(),Math.random(),Math.random()*6.283]);const crowd=rnd(1400),blades=rnd(2600),flash=rnd(14);
+function glow(x,y,r,col){const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,col);q.addColorStop(1,'#0000');g.fillStyle=q;g.fillRect(x-r,y-r,r*2,r*2)}
+function line(col,w,a,b,x,y){g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(a,b);g.lineTo(x,y);g.stroke()}
+function draw(now){const t=still?0:now/1000,W=innerWidth,H=innerHeight;if(c.width!==W||c.height!==H){c.width=W;c.height=H}
+const sky=g.createLinearGradient(0,0,0,H*.7);sky.addColorStop(0,'#01030c');sky.addColorStop(.55,'#0d2a6e');sky.addColorStop(1,'#02040d');g.fillStyle=sky;g.fillRect(0,0,W,H);
+const arc=(x,base)=>H*base+Math.pow(x/W-.5,2)*-H*.16;
+for(let x=0;x<W;x+=8){g.fillStyle='#050a1c';g.fillRect(x,arc(x,.43),9,H*.72-arc(x,.43))}
+for(const [x,y,p] of crowd){g.fillStyle=Math.sin(t*2+p*7)>.9?'#cfe0ff':'#5a76b055';g.fillRect(x*W,arc(x*W,.45)+y*H*.22,2,2)}
+for(const k of [.43,.52,.61])for(let x=0;x<W;x+=16)line(k<.5?'#e8f2ff':'#8fb0ee88',k<.5?4:2,x,arc(x,k),x+13,arc(x+13,k));
+for(let x=W*.04;x<W;x+=W*.13)line('#7d94c4',3,x,arc(x,.43),x+(x-W/2)*.04,H*.7);
+g.globalCompositeOperation='lighter';
+for(let i=0;i<6;i++){const x=W*(.06+i*.176),y=H*(.16-Math.abs(i-2.5)*.018),p=1+Math.sin(t*2+i*2)*.08;
+glow(x,y,W*.13*p,'#2f6bff77');glow(x,y,34*p,'#ffffff');for(const a of [-1.1,0,1.1,1.57])line('#9fc2ff30',5,x-Math.cos(a)*W*.09,y-Math.sin(a)*W*.09,x+Math.cos(a)*W*.09,y+Math.sin(a)*W*.09)}
+for(const [x,y,p] of flash){const a=Math.max(0,Math.sin(t*2.4+p*9)-.93)*14;if(a)glow(x*W,H*(.45+y*.2),12*a,'#ffffff')}
+g.globalCompositeOperation='source-over';
+const top=H*.7,gr=g.createLinearGradient(0,top,0,H);gr.addColorStop(0,'#10300a');gr.addColorStop(.3,'#3f7d14');gr.addColorStop(1,'#7bb52a');g.fillStyle=gr;g.fillRect(0,top,W,H-top);
+for(const [x,y,p] of blades){const d=y*y,bx=x*W,by=top+d*(H-top),h=2+d*16;line(p>3?'#a8d94a99':'#28560c99',1+d,bx,by,bx+Math.sin(t*1.5+p)*d*4+(p-3),by-h)}
+if(!still)requestAnimationFrame(draw)}draw(0);addEventListener('resize',()=>still&&draw(0))})();
+try{const saved=JSON.parse(sessionStorage.getItem('kb'));if(saved)enter(saved)}catch{}
+</script></body></html>

@@ -1,0 +1,88 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Krikbuzz Live</title>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;500&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07131f;--card:#0f2234;--line:#1f3a52;--text:#eef6fb;--dim:#8fa9bd;--lime:#c6f432;--four:#2f9bff;--six:#a96bff;--out:#ff4d5e}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#14405a 0,var(--bg) 60%) fixed var(--bg);color:var(--text);font:16px/1.5 Jost,system-ui,sans-serif}
+main{max-width:34rem;margin:auto;padding:0 .9rem 3rem}
+header{z-index:2;background:var(--bg);padding:1rem 0;border-bottom:3px solid var(--lime)}
+h1,h2,#runs{font-family:'Cormorant Garamond',serif}
+h1{margin:0;font-size:1.1rem;color:var(--lime)}h2{margin:0 0 .6rem;font-size:1.5rem}
+#team{font-size:1.2rem;font-weight:600}#runs{font-size:4.2rem;line-height:1}#meta{color:var(--dim)}
+#over{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.6rem;min-height:2rem}
+.chip{display:inline-grid;place-items:center;min-width:2rem;height:2rem;border-radius:1rem;background:var(--line);font-weight:600;flex:none}
+.r4{background:var(--four)}.r6{background:var(--six)}.W{background:var(--out)}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1rem;margin-top:1rem}
+ul{list-style:none;margin:0;padding:0;max-height:16rem;overflow:auto}
+li{display:flex;gap:.6rem;align-items:center;padding:.45rem 0;border-bottom:1px solid var(--line)}
+li small{color:var(--dim);min-width:2rem}.empty{color:var(--dim)}
+.row{display:flex;gap:.5rem;flex-wrap:wrap}
+input,button{font:inherit;border-radius:10px;padding:.65rem .8rem;border:1px solid var(--line)}
+input{flex:1;min-width:9rem;background:var(--bg);color:var(--text)}
+button{background:var(--lime);color:#07131f;border:0;font-weight:600;cursor:pointer}
+.pick button{flex:1;font-size:1.3rem}
+:focus-visible{outline:3px solid var(--four);outline-offset:2px}
+#msg{position:fixed;bottom:1rem;left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:.5rem 1rem;border-radius:10px;z-index:3;max-width:90%}
+#msg:empty{display:none}
+
+:root{--bg:#10060a;--card:#22101799;--line:#d9b46a33;--text:#f4ead8;--dim:#bda98c;--lime:#d9b46a;--four:#1f6f5c;--six:#8a6a22;--out:#a3203a}
+body{background:radial-gradient(ellipse at 50% 0,#4a1426,transparent 65%) fixed,var(--bg)}
+header{position:relative;background:none;border:0;text-align:center;padding:1rem 0}
+h1{letter-spacing:.04em;font-size:1.6rem}#runs{font-size:5rem;background:linear-gradient(100deg,#8c6a2f 20%,#fff0c4 40%,#d9b46a 60%,#8c6a2f 80%) 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 5s linear infinite}
+@keyframes shine{to{background-position:-250% 0}}
+#ball{height:200px;display:block;width:100%}#over{justify-content:center}
+section{border-radius:4px;border:1px solid var(--line);outline:1px solid var(--line);outline-offset:-6px;padding:1.3rem;backdrop-filter:blur(12px);box-shadow:0 24px 50px #000a;transform:perspective(900px) rotateX(0);transition:transform .4s,box-shadow .4s}
+section:hover,section:focus-within{transform:perspective(900px) rotateX(2deg) translateY(-4px);box-shadow:0 34px 60px #000c,0 0 30px #d9b46a22}
+h2{color:var(--lime);font-size:1.7rem}
+input,button{border-radius:3px}
+button{background:linear-gradient(135deg,#f3dca0,#b8903f);color:#1d0d08;font-weight:500}
+.chip{border:1px solid var(--lime);box-shadow:inset -4px -5px 8px #0009}.r4{background:var(--four)}.r6{background:var(--six)}.W{background:var(--out)}
+li{animation:in .5s ease-out}@keyframes in{from{opacity:0;transform:translateY(-8px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}#runs{color:var(--lime)}section:hover{transform:none}}
+</style></head><body><main>
+<header><h1>Krikbuzz Live</h1><canvas id="ball" aria-hidden="true"></canvas><div id="team">Loading match…</div><div id="runs">–</div><div id="meta"></div><div id="over" aria-label="This over"></div></header>
+<section><h2 id="pt">Predict the next over</h2><div class="row pick"><button onclick="predict('0-5')">0-5</button><button onclick="predict('6-10')">6-10</button><button onclick="predict('11+')">11+</button></div></section>
+<section><h2>Ball by ball</h2><ul id="feed"><li class="empty">Waiting for the next ball…</li></ul></section>
+<section id="account"><h2>Join the game</h2><div class="row"><input id="name" placeholder="Name (sign up only)" aria-label="Name"><input id="email" type="email" placeholder="Email" aria-label="Email"><input id="password" type="password" placeholder="Password" aria-label="Password"><button onclick="login('login')">Log in</button><button onclick="login('signup')">Sign up</button></div></section>
+<section><h2>Ask the match</h2><div class="row"><input id="q" aria-label="Question" placeholder="Who is the top scorer?"><button onclick="askMatch()">Ask</button></div><p id="answer" aria-live="polite"></p></section>
+<section><h2>Fan chat</h2><ul id="chat" aria-live="polite"><li class="empty">No messages yet. Say hello.</li></ul><div class="row"><input id="text" aria-label="Chat message" placeholder="Say something"><button onclick="chat()">Send</button></div></section>
+<section><h2>Leaderboard</h2><ul id="board"></ul></section>
+</main><div id="msg" role="status"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);let token='',last=null,open,overKey,timer;
+function note(t){$('msg').textContent=t;clearTimeout(timer);timer=setTimeout(()=>$('msg').textContent='',3000)}
+async function api(path,body){const r=await fetch('/api/'+path,body&&{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify(body)});const d=await r.json();if(!r.ok){note(d.error);throw d}return d}
+function el(tag,text,cls){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e}
+function add(list,...parts){const u=$(list),li=document.createElement('li');u.querySelector('.empty')?.remove();li.append(...parts);u.prepend(li);while(u.children.length>50)u.lastChild.remove()}
+const chip=m=>el('span',m.wicket?'W':m.extra?'Wd':m.runs,'chip '+(m.wicket?'W':!m.extra&&(m.runs===4||m.runs===6)?'r'+m.runs:''));
+function show(s){$('team').textContent=s.team;$('runs').textContent=s.runs+'/'+s.wickets;$('meta').textContent=`${s.overs} overs, run rate ${s.runRate}`}
+function ball(m){last=m.seq;show(m.score);
+const k=[m.cycle,m.innings,m.over].join('-');if(k!==overKey){overKey=k;$('over').replaceChildren()}$('over').append(chip(m));
+const text=el('span',m.commentary.replaceAll('*',''));text.id='b'+m.seq;add('feed',el('small',m.over+'.'+m.ball),chip(m),text)}
+function connect(){const ws=new WebSocket(`${location.protocol==='https:'?'wss':'ws'}://${location.host}/ws?matchId=demo&since=${last}`);
+ws.onmessage=e=>{const m=JSON.parse(e.data);
+if(m.type==='ball'&&m.seq>last)ball(m);
+if(m.type==='commentary'&&$('b'+m.seq))$('b'+m.seq).textContent=m.text.replaceAll('*','');
+if(m.type==='chat')add('chat',el('small',m.name),el('span',m.text))};
+ws.onclose=()=>{note('Reconnecting…');setTimeout(connect,1000)}}
+async function refresh(){const m=(await api('matches')).matches[0];open=m.openOver;show(m.score);$('pt').textContent=`Predict innings ${open.innings}, over ${open.over}`;
+if(last===null){last=Math.max(0,m.lastSeq-20);connect()}
+const b=(await api('matches/demo/leaderboard')).leaderboard;$('board').replaceChildren(...b.map((x,i)=>{const li=el('li','');li.append(el('small',i+1),el('span',`${x.name}: ${x.points} points`));return li}));if(!b.length)$('board').append(el('li','No predictions yet. Be the first.','empty'))}
+async function login(kind){const d=await api('auth/'+kind,{name:$('name').value,email:$('email').value,password:$('password').value});token=d.token;$('account').replaceChildren(el('h2','Playing as '+d.user.name))}
+async function predict(bucket){await api('matches/demo/predictions',{innings:open.innings,over:open.over,bucket});note('Prediction saved')}
+async function chat(){await api('matches/demo/chat',{text:$('text').value});$('text').value=''}
+async function askMatch(){$('answer').textContent='Checking…';try{$('answer').textContent=(await api('matches/demo/ask',{question:$('q').value})).answer}catch(e){$('answer').textContent=e.error||'Try again'}}
+function ball3d(){if(!window.THREE)return $('ball').remove();
+const c=$('ball'),r=new THREE.WebGLRenderer({canvas:c,antialias:true,alpha:true}),sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(35,1,.1,20);cam.position.z=5;
+const g=new THREE.Group(),mesh=(geo,color,metal,rough)=>new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color,metalness:metal,roughness:rough}));
+g.add(mesh(new THREE.SphereGeometry(1,64,64),0x8e1228,.25,.35));
+for(const y of [-.09,0,.09]){const t=mesh(new THREE.TorusGeometry(Math.sqrt(1-y*y)+.008,.012,12,120),0xe8c77e,.8,.25);t.rotation.x=Math.PI/2;t.position.y=y;g.add(t)}
+const halo=mesh(new THREE.TorusGeometry(1.6,.008,8,160),0xd9b46a,.9,.2);halo.rotation.x=1.25;sc.add(g,halo,new THREE.AmbientLight(0x664444));
+const l=new THREE.DirectionalLight(0xfff0d0,1.4);l.position.set(3,3,4);sc.add(l);
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+(function draw(t){const w=c.clientWidth,h=c.clientHeight;r.setPixelRatio(devicePixelRatio);r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
+if(!still){g.rotation.set(t/1500,t/900,.5);g.position.y=Math.sin(t/700)*.08;halo.rotation.z=t/3000}r.render(sc,cam);if(!still)requestAnimationFrame(draw)})(0)}
+ball3d();
+refresh();setInterval(refresh,3000);
+</script></body></html>

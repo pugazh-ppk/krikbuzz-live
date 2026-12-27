@@ -1,0 +1,8 @@
+node_modules
+.env
+*.db*
+
+public/stadium.mp4
+public/players/
+public/index-old.html
+public/old.html
