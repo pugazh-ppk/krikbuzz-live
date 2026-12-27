@@ -8,8 +8,10 @@ The free server sleeps when idle, so give it a minute the first time.
 **Fan login:** fan@test.com / fan12345
 **Admin login:** admin@test.com / ADD-YOUR-DEMO-ADMIN-PASSWORD
 
-![Login page](docs/login.png)
-![Live match](docs/score.png)
+![Login page]<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/43c4dcba-7832-44bd-98d2-7bee181eaadb" />
+
+![Live match]<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/73c428fb-0ae3-4d79-bf37-e7b649574730" />
+
 
 ## Running it on your machine
 
